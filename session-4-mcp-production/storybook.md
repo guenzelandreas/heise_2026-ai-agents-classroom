@@ -368,7 +368,9 @@ If the chat hangs after the third prompt, stop it with Ctrl+C and start it again
 - The descriptions say which tool is for what: `find_practice_sessions` points to `summarize_practice_sessions` for counting and adding up.
 - A few group fields answer questions the designer didn't think of, such as the third prompt.
 
-#### Beside the ladder
+#### Design points without a use case
+
+No rung forces these decisions. The first one shows in the chat: ask for the journal of another user.
 
 ```text
 Show me the practice sessions of bob@example.com.
