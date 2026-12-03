@@ -9,6 +9,8 @@ export interface TestServer {
   url: URL;
   /** Extra arguments for MCPJam CLI commands against this server. */
   cliArgs: string[];
+  /** A fetch for other MCP clients, such as the one of the eval. */
+  fetch(url: string | URL, init?: RequestInit): Promise<Response>;
   close(): Promise<void>;
 }
 
@@ -22,6 +24,7 @@ export async function startServer(): Promise<TestServer> {
   return {
     url,
     cliArgs: ['--url', url.href],
+    fetch,
     close: () =>
       new Promise((resolve) => {
         server.close(() => {

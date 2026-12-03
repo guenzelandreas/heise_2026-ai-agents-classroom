@@ -1,10 +1,10 @@
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
-import { Agent } from '@mastra/core/agent';
 import type { MessageInput } from '@mastra/core/agent/message-list';
 import { Mastra } from '@mastra/core/mastra';
 import { InMemoryStore } from '@mastra/core/storage';
 import { getMcpCallToolContent, MCPClient } from '@mastra/mcp';
+import { createAgent } from './agent.ts';
 import { fetchWithAccessToken } from './auth/access-token.ts';
 import { observability } from './telemetry.ts';
 
@@ -31,27 +31,8 @@ if (connectError) {
   process.exit(1);
 }
 
-const agent = new Agent({
-  id: 'practice-chat',
-  name: 'Practice journal chat',
-  instructions: () => systemPrompt(new Date()),
-  model: `openai/${process.env.OPENAI_MODEL ?? 'gpt-5.4-mini'}`,
-  tools,
-});
+const agent = createAgent(tools);
 const mastra = new Mastra({ agents: { agent }, storage: new InMemoryStore(), observability });
-
-// The server does not know "today", so the model learns the local date and time here.
-function systemPrompt(now: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  const weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
-  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  return (
-    'You keep the practice journal of a musician, the user, with the practice journal tools. ' +
-    `Today is ${weekday}, ${date}, and the local time is ${time}. ` +
-    'Keep your answers short.'
-  );
-}
 
 const history: MessageInput[] = [];
 

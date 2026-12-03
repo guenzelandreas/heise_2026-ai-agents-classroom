@@ -14,7 +14,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
-    "chat": "node --env-file-if-exists=../.env --env-file-if-exists=.env chat/main.ts"
+    "chat": "node --env-file-if-exists=../.env --env-file-if-exists=.env chat/main.ts",
+    "eval": "node --env-file-if-exists=../.env --env-file-if-exists=.env eval/run.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/express": "^2.0.2",

@@ -14,6 +14,8 @@ export interface TestServer {
   token(options?: Partial<TokenOptions>): Promise<string>;
   /** Extra arguments for MCPJam CLI commands against this server, with an access token for alice. */
   cliArgs: string[];
+  /** A fetch for other MCP clients, such as the one of the eval, that sends an access token for alice. */
+  fetch(url: string | URL, init?: RequestInit): Promise<Response>;
   close(): Promise<void>;
 }
 
@@ -29,11 +31,17 @@ export async function startServer(): Promise<TestServer> {
   http.on('request', createApp({ db }, { issuer: issuer.url, resource: url }));
 
   const token = (options: Partial<TokenOptions> = {}) => issuer.token({ audience: url.href, ...options });
+  const aliceToken = await token();
   return {
     url,
     issuer,
     token,
-    cliArgs: ['--url', url.href, '--access-token', await token()],
+    cliArgs: ['--url', url.href, '--access-token', aliceToken],
+    fetch: (input, init) => {
+      const headers = new Headers(init?.headers);
+      headers.set('Authorization', `Bearer ${aliceToken}`);
+      return fetch(input, { ...init, headers });
+    },
     close: () =>
       new Promise((resolve) => {
         http.close(() => {
