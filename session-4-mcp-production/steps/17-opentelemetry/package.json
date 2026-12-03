@@ -1,0 +1,45 @@
+{
+  "name": "practice-journal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Practice journal for musicians, served as an MCP server",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/main.ts",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "chat": "node --env-file-if-exists=../.env --env-file-if-exists=.env chat/main.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/express": "^2.0.2",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/sdk-node": "^0.223.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@mastra/core": "^1.87.0",
+    "@mastra/mcp": "^2.12.0",
+    "@mastra/observability": "^1.24.4",
+    "@mastra/otel-bridge": "^1.6.3",
+    "@mcpjam/cli": "^7.1.0",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@opentelemetry/sdk-trace-node": "^2.12.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@opentelemetry/auto-instrumentations-node": "0.81.2"
+  }
+}

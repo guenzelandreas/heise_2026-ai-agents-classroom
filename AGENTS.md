@@ -21,7 +21,7 @@ Concepts to reuse:
 
 ## Storybooks
 
-Participants read the storybooks too, so they address the reader as "you" and contain no trainer-only stage directions. Session 1 storybooks are walkthroughs of finished code. From session 2 on, storybooks are prompts: the class generates the code live with a coding agent.
+Participants read the storybooks too, so they address the reader as "you" and contain no trainer-only stage directions. Session 1 storybooks are walkthroughs of finished code. In sessions 2 and 3, storybooks are prompts: the class generates the code live with a coding agent. In session 4, the class copies finished code folder by folder and discusses concepts and tool design.
 
 ### Session 1: walkthroughs
 
@@ -56,6 +56,24 @@ Each step in a prompt storybook has these parts:
 - **Prompt**: the prompt to paste into the coding agent, verbatim, in a code block.
 - **Verify**: a checklist of what a working result shows, such as a passing test or a tool call in MCPJam.
 - **Catch up**: the folder under `steps/` with the finished state of the step, for anyone whose agent went off track.
+
+### Session 4: copy and discuss
+
+Session 4 builds a new server (a practice journal for musicians) with a database, tests, OpenTelemetry, and OAuth. That is too much code to generate live, so the class copies it. `session-4-starter/` is the project folder the participants start from. `session-4-mcp-production/steps/NN-…/` holds the complete project after each step, and the storybook copies from there.
+
+The code is laid out for copying: each step adds whole folders (`src/practice/`, `src/mcp/`, `chat/`, `test/`, `src/telemetry/`, `src/auth/`) and changes existing files only at a few prepared places, such as `currentUser` in `src/mcp/user.ts` and `runTool` in `src/mcp/run-tool.ts`. When you change a step, keep it that way, and replay the step: starting from the previous step folder, the Copy commands and Edit snippets of the storybook must produce the step folder exactly (`diff -r`, without `node_modules`). A change in an early step has to be carried into all later step folders. `compose.yaml`, `keycloak/realm.json`, and `.env.example` are identical in the starter and all step folders.
+
+Each step in the session 4 storybook has these parts:
+
+- **Goal**: what the step adds.
+- **Concept**: how it works, with Mermaid diagrams (architecture, sequence). This is the part the trainer explains.
+- **Discuss** (step 15 only): the tool design decisions, as questions to the class.
+- **Copy**: the `cp` and `npm install` commands.
+- **Edit**: the hand edits in existing files, as snippets.
+- **Verify**: a checklist with commands and what they show.
+- **Catch up**: the step folder.
+
+`session-4-mcp-production/hosted-keycloak/` deploys Keycloak with the workshop realm to an Azure Web App, for participants without Docker. `session-4/concept.md` holds the planning notes for the session in German.
 
 ## Differences from the previous classroom
 
