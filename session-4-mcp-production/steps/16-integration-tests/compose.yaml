@@ -1,0 +1,68 @@
+# Local infrastructure for session 4:
+#   - Keycloak: OAuth 2.0 / OpenID Connect authorization server for the MCP server (step 18)
+#   - Aspire dashboard: receives and shows OpenTelemetry logs, metrics, and traces (step 17)
+#
+#   docker compose up -d --wait     # start (first start imports the realm, ~30 s)
+#   docker compose down             # stop, keeps the Keycloak data volume
+#   docker compose down -v          # stop and reset (re-imports the realm next time)
+#
+# Demo setup only: plain HTTP on loopback, demo passwords, no auth on telemetry.
+name: session-4
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    # start-dev: HTTP, embedded H2 database, no production checks.
+    # --import-realm: imports every file in /opt/keycloak/data/import, but only
+    # if the realm does not exist yet (i.e. on the first start).
+    # --features (both experimental in Keycloak 26.8, needed by MCP clients such as MCPJam):
+    #   cimd: OAuth Client ID Metadata Documents. A client such as MCPJam uses the HTTPS URL
+    #     of a JSON document describing itself as its client_id instead of being registered;
+    #     Keycloak fetches that document, so the container needs internet access.
+    #   resource-indicators: RFC 8707. A client asks for a token for one resource
+    #     (`resource=http://localhost:3000/mcp`) and Keycloak puts it into the `aud` claim.
+    command: ["start-dev", "--import-realm", "--features=cimd,resource-indicators"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # The OIDC issuer (`iss` claim, discovery document) is derived from this URL.
+      # Fixing it keeps the issuer at http://localhost:8080/realms/practice,
+      # no matter how a request reaches the container (localhost, 127.0.0.1, ...).
+      # Relying parties compare the issuer string exactly.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./keycloak/realm.json:/opt/keycloak/data/import/practice-realm.json:ro
+    healthcheck:
+      # Health endpoints live on the management port 9000 (not published).
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/localhost/9000; printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3; cat <&3 | grep -q UP'",
+        ]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 20
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/aspire/dashboard:17.0.0
+    environment:
+      # No login token for the UI, no API key for OTLP ingestion or the telemetry API.
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      # Dashboard UI and the read-only telemetry HTTP API (/api/telemetry/*).
+      - "127.0.0.1:18888:18888"
+      # OTLP (OpenTelemetry Protocol) receivers. Inside the container they listen
+      # on 18889 (gRPC) and 18890 (HTTP/protobuf + HTTP/JSON); we publish them on
+      # the standard OTLP ports, so OpenTelemetry SDK defaults just work:
+      # OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 (http/protobuf) or :4317 (grpc).
+      - "127.0.0.1:4317:18889"
+      - "127.0.0.1:4318:18890"
+    # No healthcheck: the image has no shell or curl. `up --wait` waits for "running".
+
+volumes:
+  keycloak-data:
