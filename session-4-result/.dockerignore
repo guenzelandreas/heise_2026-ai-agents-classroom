@@ -1,0 +1,6 @@
+*
+!package.json
+!package-lock.json
+!src/
+!db/
+src/**/*.test.ts
