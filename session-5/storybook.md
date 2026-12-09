@@ -31,6 +31,7 @@ npm run data:reset
 - Open a sample file, set the breakpoints, pick **Debug current sample file** (or **… with argument**, e.g. `demo`) in Run and Debug, and press F5.
 - Markers look like `// Breakpoint 20.2: …`. Set the breakpoint on the first code line below the marker. Search for `Breakpoint 20.` to find all markers of step 20.
 - Browser code (steps 19, 22, 23): Chrome DevTools, Sources, `Ctrl+P`, the file name.
+- For a guided reading in the editor, install the CodeTour extension (recommended in `.vscode/extensions.json`) and pick a **Session 5** tour in the CodeTour view. There is one tour per step, and each one stops at the breakpoint markers.
 
 ## Step 19: one agent, all tools, behind AG-UI
 
