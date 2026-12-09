@@ -1,0 +1,9 @@
+[
+  { "person": "Mum", "emoji": "👩", "idea": "Cookbook with Grandma's cookie recipes", "bought": true },
+  { "person": "Dad", "emoji": "👨", "idea": "Headlamp for his night walks", "bought": false },
+  { "person": "Grandma Rosi", "emoji": "👵", "idea": "Photo calendar 2027", "bought": true },
+  { "person": "Grandma Hilde", "emoji": "👵", "idea": null, "bought": false },
+  { "person": "Aunt Vroni", "emoji": "👩‍🦰", "idea": null, "bought": false },
+  { "person": "Cousin Max", "emoji": "🧒", "idea": "Glow-in-the-dark puzzle", "bought": false },
+  { "person": "Lissie", "emoji": "🐈", "idea": "Catnip mouse with a bell", "bought": true }
+]

@@ -1,0 +1,66 @@
+/* Chat layout on top of the festive theme of example 4. */
+main {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1rem;
+  white-space: pre-wrap;
+}
+
+.bubble.user {
+  align-self: flex-end;
+  background: #b3202a;
+  color: #fffaf0;
+}
+
+.bubble.agent {
+  align-self: flex-start;
+  background: #fffdf7;
+  color: #2b1b17;
+}
+
+.bubble.thinking {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+#suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#suggestions button,
+#ask button {
+  border: 2px solid #e7c27d;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  background: #fff8e7;
+  color: #2b1b17;
+  cursor: pointer;
+}
+
+#ask {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#ask input {
+  flex: 1;
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid #e7c27d;
+  font-size: 1rem;
+}

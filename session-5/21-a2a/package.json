@@ -1,0 +1,26 @@
+{
+  "name": "@session-5/21-a2a",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node --env-file-if-exists=../../.env src/server.ts",
+    "triage": "node --env-file-if-exists=../../.env src/triage.ts",
+    "triage:v1": "node --env-file-if-exists=../../.env src/triage.ts v1",
+    "demo": "node --env-file-if-exists=../../.env src/triage.ts demo",
+    "demo:v1": "node --env-file-if-exists=../../.env src/triage.ts demo v1",
+    "cards": "sh cards.sh",
+    "typecheck": "tsc",
+    "send": "sh send.sh"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@mastra/core": "^1.88.0",
+    "@mastra/hono": "^1.7.30",
+    "@mastra/memory": "^1.43.0",
+    "@mastra/server": "^1.88.0",
+    "@session-5/shared": "^0.1.0",
+    "hono": "^4.13.24",
+    "zod": "^4.6.7"
+  }
+}

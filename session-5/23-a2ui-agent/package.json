@@ -1,0 +1,25 @@
+{
+  "name": "@session-5/23-a2ui-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node --env-file-if-exists=../../.env src/server.ts",
+    "web": "vite",
+    "build": "vite build",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@a2ui/agent": "^0.3.0",
+    "@a2ui/lit": "^0.17.0",
+    "@a2ui/markdown-it": "^0.2.5",
+    "@a2ui/web_core": "^0.17.0",
+    "@mastra/core": "^1.88.0",
+    "@session-5/22-a2ui-client": "^0.1.0",
+    "@session-5/shared": "^0.1.0",
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

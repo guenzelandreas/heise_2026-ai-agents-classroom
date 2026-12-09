@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎅 Santa's little helper</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>" />
+  </head>
+  <body>
+    <header>
+      <h1>🎅 Santa's little helper</h1>
+      <p>Ask about the presents. The agent answers with UI it builds itself.</p>
+    </header>
+    <main>
+      <div id="chat"></div>
+      <div id="suggestions">
+        <button type="button">What do I have for Mum?</button>
+        <button type="button">Show me all presents</button>
+        <button type="button">I want to change several presents at once</button>
+      </div>
+      <form id="ask">
+        <input name="text" placeholder="Ask Santa's little helper…" autocomplete="off" />
+        <button type="submit">Send 🎁</button>
+      </form>
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

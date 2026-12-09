@@ -1,0 +1,50 @@
+/* 🎄 Festive look. The --a2ui-* custom properties theme the basic catalog components. */
+:root {
+  --a2ui-color-primary: #b3202a;
+  --a2ui-color-primary-hover: #8e1820;
+  --a2ui-color-on-primary: #fffaf0;
+  --a2ui-color-surface: #fffdf7;
+  --a2ui-color-on-surface: #2b1b17;
+  --a2ui-color-border: #e7c27d;
+  --a2ui-color-background: #fffdf7;
+  --a2ui-color-on-background: #2b1b17;
+  --a2ui-border-radius: 14px;
+  --a2ui-font-family-title: "Georgia", serif;
+  font-family: system-ui, sans-serif;
+  color: #2b1b17;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% 20%, rgb(255 255 255 / 0.35) 2px, transparent 3px) 0 0 / 60px 60px,
+    radial-gradient(circle at 60% 70%, rgb(255 255 255 / 0.25) 1.5px, transparent 2.5px) 0 0 / 45px 45px,
+    linear-gradient(160deg, #0f3d2e, #1e5631 60%, #2c6e3f);
+}
+
+header {
+  text-align: center;
+  color: #fffaf0;
+  padding: 1.5rem 1rem 0.5rem;
+}
+
+header h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 2.2rem;
+  text-shadow: 0 2px 0 #b3202a;
+}
+
+main {
+  max-width: 640px;
+  margin: 1rem auto 3rem;
+  padding: 0 1rem;
+}
+
+a2ui-surface {
+  display: block;
+  border-top: 6px solid #b3202a;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}

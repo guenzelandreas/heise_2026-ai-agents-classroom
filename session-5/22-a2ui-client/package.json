@@ -1,0 +1,25 @@
+{
+  "name": "@session-5/22-a2ui-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./catalog": "./src/christmas-catalog.ts",
+    "./style.css": "./src/style.css"
+  },
+  "scripts": {
+    "web": "vite",
+    "build": "vite build",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@a2ui/lit": "^0.17.0",
+    "@a2ui/markdown-it": "^0.2.5",
+    "@a2ui/web_core": "^0.17.0",
+    "lit": "^3.3.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}
