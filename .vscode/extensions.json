@@ -1,0 +1,4 @@
+{
+  // CodeTour plays the guided code tours in .tours/ (session 5).
+  "recommendations": ["vsls-contrib.codetour"]
+}

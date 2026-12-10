@@ -38,6 +38,8 @@ Each step in a walkthrough has these parts:
 
 Breakpoints are anchored by marker comments in the sample code, never by line numbers. A marker sits on its own line directly above the line to break on, and reads `// Breakpoint <step>.<n>: <what to inspect>.`, for example `// Breakpoint 6.3: two tool calls in one message.` A marker that needs a conditional breakpoint names the condition: `// Breakpoint 8.1 (condition: mode === "programmatic"): ...`. When you change sample code, keep the markers and the storybook's Debug section in sync.
 
+Session 5 also has [CodeTour](https://marketplace.visualstudio.com/items?itemName=vsls-contrib.codetour) tours in `.tours/`, one per step, for presenting the walkthrough in the editor. Their steps are anchored by a regex `pattern` on a line of code, never by line numbers; CodeTour takes the first match, so each pattern must match exactly one line. When you change sample code, check that the patterns still match and the tour text still describes the code.
+
 `.vscode/launch.json` has two configurations, **Debug current sample file** and **Debug current sample file with argument**. Both load `.env` from the repository root if it exists.
 
 Code that a debugger can't stop in, such as a shell script with `curl`, gets a walkthrough without breakpoints. Don't use the Debug Console from inside a nested function to reach module-level variables that function doesn't reference, because V8 may not expose them there. Place such experiments at a top-level breakpoint.

@@ -1,0 +1,3 @@
+# Working copies of the JSON data; the seed lives in data/seed/.
+data/*.json
+dist/

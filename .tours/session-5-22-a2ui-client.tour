@@ -1,0 +1,102 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Session 5 · 22 · A2UI without an agent",
+  "description": "A gift list rendered from A2UI 1.0 messages written in TypeScript. No agent, no server: structure, data, a catalog with a component of our own, and an action.",
+  "nextTour": "Session 5 · 23 · The agent builds the UI",
+  "steps": [
+    {
+      "title": "Run it",
+      "description": "```bash\nnpm run web -w 22-a2ui-client\n```\n\nOpen http://localhost:5122 and the console (F12). Seven gift tags, a countdown that ticks every second. Click **🛒 Send an elf shopping** three times: Dad, then Cousin Max get 🎁 bought, the third click finds nothing to buy."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/surface.ts",
+      "pattern": "export const createSurface",
+      "title": "The UI as data",
+      "description": "One `createSurface` message carries the components **and** the initial `dataModel` (v0.9 needed three messages).\n\n`components` is a flat list. Children are referenced by id, `root` is the entry point. A flat list is easy for an LLM to write and easy to update piece by piece."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/surface.ts",
+      "pattern": "id: 'title'",
+      "title": "Text: body or caption",
+      "description": "1.0 `Text` has only the variants `body` and `caption`. The title is Markdown, which `setMarkdownRenderer` in `main.ts` turns into a heading."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/surface.ts",
+      "pattern": "id: 'countdown'",
+      "title": "Binding into the data model",
+      "description": "A property is a literal or a binding `{ '@path': '/countdown' }`. A path starting with `/` is absolute."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/surface.ts",
+      "pattern": "id: 'tags'",
+      "title": "A template",
+      "description": "`children: { path: '/gifts', componentId: 'gift_tag' }` repeats `gift_tag` once per entry of `/gifts`. In `gift_tag`, relative paths like `'person'` resolve against the current entry, e.g. `/gifts/6/person`."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/surface.ts",
+      "pattern": "action: \\{ event: \\{ name: 'go_shopping'",
+      "title": "An action",
+      "description": "An event name plus a `context`. The binding in the context is resolved **when you click**: the agent gets values, not paths."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/christmas-catalog.ts",
+      "pattern": "export const christmasCatalogId",
+      "title": "The catalog: what the client can render",
+      "description": "The basic catalog (Text, Column, Button, TextField, …) plus our `GiftTag`. An agent can only use what is in the catalog.\n\nThe `catalogId` is a name both sides agree on. Nobody downloads anything from that URL."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/christmas-catalog.ts",
+      "pattern": "'Use a GiftTag",
+      "title": "An instruction for the LLM",
+      "description": "The last argument is text for the model. Step 23 puts it into the prompt."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/gift-tag.ts",
+      "pattern": "export const GiftTagApi",
+      "title": "A component of our own: the contract",
+      "description": "The name in the JSON and a Zod schema of the properties. `DynamicStringSchema` and `DynamicBooleanSchema` accept a literal or a binding. `.strict()`: unknown properties are an error."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/gift-tag.ts",
+      "pattern": "override render\\(\\)",
+      "title": "The Lit element",
+      "description": "`this.controller.props` holds the resolved values, the element never sees a binding. The status 🎁 / 💡 / ❓ is computed here, in the client.\n\n**Key point:** The agent sends data, not looks. The client decides how things look."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/main.ts",
+      "pattern": "const processor = new MessageProcessor",
+      "title": "The renderer",
+      "description": "`MessageProcessor` holds the state of all surfaces. Everything an agent would send goes through `processMessages`. `onAction` is where user actions come out."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/main.ts",
+      "pattern": "processor\\.onSurfaceCreated",
+      "title": "Mounting a surface",
+      "description": "One `<a2ui-surface>` per surface. That element is all `@a2ui/lit` adds; the basic components are web components in `@a2ui/web_core`.\n\nIn the **Elements** tab: seven `<christmas-gift-tag>` from one component definition."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/main.ts",
+      "pattern": "// Breakpoint 22\\.1",
+      "title": "The structure, once",
+      "description": "🔴 **Breakpoint 22.1** on the line below. In Chrome DevTools (Sources, `Ctrl+P` `main.ts`), reload the page. Expand `createSurface.createSurface` in the Scope pane: nine components and seven gifts. Resume (F8), and the card appears."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/main.ts",
+      "pattern": "setInterval\\(",
+      "title": "Only data changes",
+      "description": "Once per second an `updateDataModel` for `/countdown`. The structure is never sent again.\n\n**Key point:** Structure and data are separate. Updates are cheap, and the agent doesn't rebuild the UI for a new value."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/main.ts",
+      "pattern": "// Breakpoint 22\\.2",
+      "title": "The page plays the agent",
+      "description": "🔴 **Breakpoint 22.2** on the line below. Click the button and expand `action`: `name`, `surfaceId`, `sourceComponentId`, `timestamp`, and `context.gifts`, the whole array, not the binding.\n\nThe answer is `updateDataModel` for `/gifts/<index>/bought` and `/summary`. The tag bound to that entry follows."
+    },
+    {
+      "file": "session-5/22-a2ui-client/src/surface.ts",
+      "pattern": "bought: \\{ '@path': 'bought' \\}",
+      "title": "Try it: an unknown property",
+      "description": "Add `ribbon: 'gold',` below this line and save. Vite reloads, the card is gone, and the console says:\n\n```text\nValidation failed for component 'GiftTag' (gift_tag): root: Unrecognized key(s) in object: 'ribbon'\n```\n\n**Key point:** The renderer checks every component against the catalog. UI from an agent stays untrusted input. Remove the line again."
+    }
+  ]
+}

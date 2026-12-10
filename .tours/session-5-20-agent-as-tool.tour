@@ -1,0 +1,68 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Session 5 · 20 · Agents as tools in one process",
+  "description": "Triage 🎅 with two subagents, the Gift Elf 🧝 and the Party Reindeer 🦌, in one Node process. A box per LLM request shows what each agent really sends to the model.",
+  "nextTour": "Session 5 · 21 · The same agents over A2A",
+  "steps": [
+    {
+      "title": "Run it",
+      "description": "```bash\nnpm run data:reset\nnpm run demo -w 20-agent-as-tool\n```\n\nThe demo plays three turns:\n\n```text\nWhat do I have to bring to the celebration at Grandma's?\nGrandma Rosi\nDo I already have a present for everybody who is there?\n```\n\nBetween the turns, one box per LLM request. Triage asks back which grandma, and in turn 3 it asks the Party Reindeer for the guests **again** before it delegates to the Gift Elf. That's the story of this step."
+    },
+    {
+      "file": "session-5/shared/src/agents.ts",
+      "pattern": "export const giftAgentDescription",
+      "title": "The description is for the supervisor",
+      "description": "Triage's model never sees a subagent's instructions. It sees its `description`, as the description of a tool.\n\n**Key point:** Write it like a tool description: what the agent knows and what it can change."
+    },
+    {
+      "file": "session-5/shared/src/agents.ts",
+      "pattern": "If a request fits several celebrations",
+      "title": "The reindeer reports, Triage asks",
+      "description": "The subagent does not talk to the user. So it doesn't pick a celebration: it names the candidates, and Triage asks you."
+    },
+    {
+      "file": "session-5/shared/src/agents.ts",
+      "pattern": "export const triageInstructions",
+      "title": "Triage's instructions",
+      "description": "Triage knows nothing about presents or celebrations, it only routes. Remember this text: it shows up again in **every subagent request**, as a second system message."
+    },
+    {
+      "file": "session-5/20-agent-as-tool/src/main.ts",
+      "pattern": "agents: \\{ giftAgent, celebrationAgent \\}",
+      "title": "Agent as tool",
+      "description": "Each entry becomes a tool `agent-<key>` with one argument `prompt`. Triage's model writes that prompt: the **delegation prompt**.\n\nNo `delegation.messageFilter`: this is Mastra's default context sharing."
+    },
+    {
+      "file": "session-5/20-agent-as-tool/src/main.ts",
+      "pattern": "memory: new Memory",
+      "title": "Only Triage has a memory",
+      "description": "Triage keeps the conversation across turns. The subagents get no history of their own: Mastra passes `lastMessages: false`. Everything they know comes in with the delegation."
+    },
+    {
+      "file": "session-5/20-agent-as-tool/src/main.ts",
+      "pattern": "// Breakpoint 20\\.1",
+      "title": "A turn starts",
+      "description": "🔴 **Breakpoint 20.1** on the line below. `line` is your message. Step over to let the whole turn run, delegations included."
+    },
+    {
+      "file": "session-5/20-agent-as-tool/src/logging-model.ts",
+      "pattern": "// Breakpoint 20\\.2",
+      "title": "The wire, after Mastra assembled the context",
+      "description": "The same model, as an AI SDK model with a custom `fetch`. One instance per agent, so the log knows who is asking.\n\n🔴 **Breakpoint 20.2** on the line below. Evaluate `JSON.parse(init.body)` in the Debug Console and expand `input`. In the Call Stack, a subagent request has Triage's tool execution (`executeToolCall`, `Tool.execute`) far below.\n\n`print-request.ts` only prints this body, one line per input item."
+    },
+    {
+      "file": "session-5/20-agent-as-tool/src/main.ts",
+      "pattern": "// Breakpoint 20\\.3",
+      "title": "What a delegation returns",
+      "description": "🔴 **Breakpoint 20.3** on the line below. Expand `result.toolResults[0].payload.result`.\n\n- `text` is what went to Triage's model.\n- `subAgentToolResults` holds the subagent's tool calls with their full results. Your code sees them, Triage's model doesn't."
+    },
+    {
+      "title": "Read the boxes",
+      "description": "**What a subagent gets on each delegation:**\n\n1. Its own instructions as the first system message.\n2. Triage's instructions as a second system message. That's why the reindeer says \"the gift helper isn't available to me\".\n3. Triage's conversation with you, **without** tool calls, tool results, and reasoning.\n4. The delegation prompt as the last user message.\n\n**What Triage gets back:** only the final text. The guest list was in the reindeer's `listCelebrations` result, never in Triage's context, so turn 3 needs a second delegation.\n\n**Key point:** What Triage leaves out of the delegation prompt is lost. Context management is the design work in a multi-agent system."
+    },
+    {
+      "title": "Try it",
+      "description": "```bash\nnpm run start -w 20-agent-as-tool\n```\n\n```text\nWho comes to the New Year's Eve party?\nWhich of them still need a present?\n```\n\nTriage repeats the guests in its answer to you, so the Gift Elf sees them: what Triage says to you, every later subagent sees."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Session 5 · 19 · One agent, all tools, behind AG-UI",
+  "description": "One Mastra agent with all six tools, served over AG-UI, and a tiny web page with the AG-UI client. Every AG-UI event shows up in the server log and in the Chrome console.",
+  "nextTour": "Session 5 · 20 · Agents as tools in one process",
+  "steps": [
+    {
+      "title": "Run it",
+      "description": "Two terminals in `session-5/`:\n\n```bash\nnpm run data:reset\nnpm run server -w 19-ag-ui\n```\n\n```bash\nnpm run web -w 19-ag-ui\n```\n\nOpen http://localhost:5119 and the Chrome console (F12), then ask one after the other:\n\n```text\nWhich presents did I already buy?\nAnd which of those people come to the New Year party?\n```\n\nShow the tool chips on the page, the event lines in the server terminal, and one console group per run."
+    },
+    {
+      "file": "session-5/19-ag-ui/src/server.ts",
+      "pattern": "const christmasHelper = new Agent",
+      "title": "One agent, all six tools",
+      "description": "`{ ...giftTools, ...celebrationTools }`: no subagents, no network between agents.\n\n**Key point:** For a handful of tools, one agent is often all you need. Multi-agent systems start where this stops being enough."
+    },
+    {
+      "file": "session-5/19-ag-ui/src/server.ts",
+      "pattern": "^createServer\\(",
+      "title": "AG-UI over plain HTTP",
+      "description": "One POST per run. The body is a `RunAgentInput`: `threadId`, `runId`, all `messages`, `state`, client `tools`, `context`. The answer is a stream of events as Server-Sent Events.\n\nNo framework: `node:http` is enough."
+    },
+    {
+      "file": "session-5/19-ag-ui/src/server.ts",
+      "pattern": "// Breakpoint 19\\.1",
+      "title": "The client sends the history",
+      "description": "🔴 **Breakpoint 19.1** on the line below. Expand `input.messages` on the second question: user, assistant with tool call, tool result, assistant, user.\n\n**Key point:** The server stores nothing. The client owns the conversation and sends all of it with every run."
+    },
+    {
+      "file": "session-5/19-ag-ui/src/server.ts",
+      "pattern": "new MastraAgent\\(",
+      "title": "The bridge: @ag-ui/mastra",
+      "description": "`MastraAgent` translates AG-UI messages into Mastra and Mastra's stream chunks into AG-UI events. `EventEncoder` turns each event into one SSE `data:` line and picks the content type from the `Accept` header."
+    },
+    {
+      "file": "session-5/19-ag-ui/src/server.ts",
+      "pattern": "// Breakpoint 19\\.2",
+      "title": "One event at a time",
+      "description": "🔴 **Breakpoint 19.2** on the line below. Inspect `event`, continue a few times.\n\n- `RUN_STARTED`, then `TOOL_CALL_START`/`ARGS`/`END`/`RESULT`, then many `TEXT_MESSAGE_CHUNK`, then `RUN_FINISHED` with the token usage.\n- The four tool-call events arrive together, **after** the tool ran: `@ag-ui/mastra` buffers server tool calls (`streamServerToolCalls` changes that)."
+    },
+    {
+      "file": "session-5/19-ag-ui/curl.sh",
+      "pattern": "^curl -sN",
+      "title": "One run without a browser",
+      "description": "A `RunAgentInput` by hand, the stream comes back as `data:` lines.\n\n```bash\nnpm run curl -w 19-ag-ui\n```\n\n**Key point:** AG-UI is just JSON in, SSE out. Any client in any language can speak it."
+    },
+    {
+      "file": "session-5/19-ag-ui/web/main.ts",
+      "pattern": "new HttpAgent\\(",
+      "title": "The client holds the conversation",
+      "description": "`HttpAgent` from `@ag-ui/client` keeps `messages` and `state` and sends them with every run. `/agent` goes through Vite's proxy (`vite.config.ts`), so the browser needs no CORS."
+    },
+    {
+      "file": "session-5/19-ag-ui/web/main.ts",
+      "pattern": "// Breakpoint 19\\.3",
+      "title": "runAgent with a subscriber",
+      "description": "🔴 **Breakpoint 19.3** on the line below. In Chrome DevTools (Sources, `Ctrl+P` `main.ts`): expand `agent.messages` before the second question.\n\nOne callback per event type. `onRunInitialized` logs the `RunAgentInput`, `onEvent` every event. The client expands `TEXT_MESSAGE_CHUNK` into `TEXT_MESSAGE_START`, `…_CONTENT`, `…_END`: that's what the console shows."
+    },
+    {
+      "file": "session-5/19-ag-ui/web/main.ts",
+      "pattern": "// Breakpoint 19\\.4",
+      "title": "Streaming text",
+      "description": "🔴 **Breakpoint 19.4** on the line below. `textMessageBuffer` is the text **before** this chunk, `event.delta` the chunk itself. That is why the bubble shows both."
+    }
+  ]
+}

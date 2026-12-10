@@ -1,0 +1,77 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Session 5 · 23 · The agent builds the UI",
+  "description": "A Mastra agent answers with A2UI it builds itself: a card, an overview, and a form whose button sends an action back to the agent.",
+  "steps": [
+    {
+      "title": "Run it",
+      "description": "Two terminals in `session-5/`:\n\n```bash\nnpm run data:reset\nnpm run server -w 23-a2ui-agent\n```\n\n```bash\nnpm run web -w 23-a2ui-agent\n```\n\nOpen http://localhost:5123 and click the three suggestions. In the form, type an idea for Grandma Hilde and Aunt Vroni, check *bought* for Dad, and save. Watch the server terminal: tool calls, then `🧱 createSurface …` per answer.\n\nEach answer takes a few seconds, and the layouts change between runs."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/agent.ts",
+      "pattern": "const catalog = new CatalogConfig",
+      "title": "The catalog from step 22",
+      "description": "The same catalog the browser renders with. `ComponentPruningTransformer` keeps only the ten components a gift UI needs: a smaller prompt and fewer ways to go wrong.\n\nTry it: delete `'GiftTag',`, restart the server, ask \"What do I have for Mum?\". The model builds the card from basic components. Put the line back."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/agent.ts",
+      "pattern": "const generator = new A2uiGenerator",
+      "title": "The A2UI agent SDK",
+      "description": "`A2uiGenerator` from `@a2ui/agent` turns the catalog into a prompt part: format rules plus the JSON schema of every component, about 34 KB in every request.\n\n`DirectJsonFormatFactory`: the model writes A2UI wire JSON in `<a2ui-json>` tags inside its normal answer. The default, Express, is a compact DSL the server compiles to the same JSON, with about half the prompt."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/agent.ts",
+      "pattern": "Answer every message with one short sentence",
+      "title": "Three cases, one fixed contract",
+      "description": "Card, overview, or form: the layout is up to the model. The form's contract is not: data at `/gifts`, inputs bound to `idea` and `bought`, and an action `save_gifts` with the context `{ \"gifts\": { \"@path\": \"/gifts\" } }`.\n\n**Key point:** Fix what your code depends on, leave the look to the model."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/agent.ts",
+      "pattern": "When you get an A2UI action \"save_gifts\"",
+      "title": "Rules because of the tools",
+      "description": "`setGift` resets `bought`, and nothing can un-buy a present. So the agent compares with `listGifts` and calls only what changed, in the right order."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/server.ts",
+      "pattern": "type ChatRequest",
+      "title": "The whole transport",
+      "description": "One `POST /api/chat`, JSON in and out. A request is `{ text }` or `{ a2ui }` with an action. The response is `{ text, a2ui: [messages] }`. The conversation lives in `history`, in memory.\n\n**Key point:** A2UI needs neither AG-UI nor A2A. It is a payload, any transport can carry it."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/server.ts",
+      "pattern": "// Breakpoint 23\\.1",
+      "title": "The request",
+      "description": "🔴 **Breakpoint 23.1** on the line below. Stop `npm run server` and debug `src/server.ts`. Click a suggestion and expand `request`: `{ text }`. After the save button: `{ a2ui: { version: '1.0', action } }`."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/server.ts",
+      "pattern": "request\\.a2ui && 'action' in request\\.a2ui",
+      "title": "An action is just a user message",
+      "description": "The action goes into the history as JSON. The agent reads it like any other message and calls its tools."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/server.ts",
+      "pattern": "// Breakpoint 23\\.2",
+      "title": "Validate before the browser sees it",
+      "description": "`parseResponse` splits the answer into text and A2UI and checks every message against the catalog: known components, required properties, types, children that exist.\n\n🔴 **Breakpoint 23.2** on the line below. Look at `result.text`: one sentence, then `<a2ui-json>[…]</a2ui-json>`. In the Debug Console: `a2ui.promptSnippet.length`, then `a2ui.parseResponse(result.text.replace('\"Card\"', '\"Sleigh\"'))`."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/src/server.ts",
+      "pattern": "if \\(!\\(error instanceof A2uiError\\)",
+      "title": "Invalid UI: the model tries again",
+      "description": "On an `A2uiError` nothing reaches the browser. The model gets the error as a message and up to three attempts.\n\n**Key point:** Treat generated UI like any other model output: validate, then retry or fail."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/web/main.ts",
+      "pattern": "// Breakpoint 23\\.3",
+      "title": "Same renderer as step 22",
+      "description": "🔴 **Breakpoint 23.3** on the line below. In Chrome DevTools: expand `messages`, one `createSurface` written by the model.\n\nOne `MessageProcessor` per answer, so every answer is a new piece of UI in the chat."
+    },
+    {
+      "file": "session-5/23-a2ui-agent/web/main.ts",
+      "pattern": "// Breakpoint 23\\.4",
+      "title": "The loop closes",
+      "description": "🔴 **Breakpoint 23.4** on the line below. Save the form and expand `action.context.gifts`: your typed ideas and the checkbox states, resolved from `/gifts` at the moment of the click.\n\nTyping only changes the local data model. The click sends the action to the same endpoint, and the agent answers with a fresh overview.\n\nWhen you're done: `npm run data:reset`."
+    }
+  ]
+}

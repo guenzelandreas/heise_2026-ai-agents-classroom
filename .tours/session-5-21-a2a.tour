@@ -1,0 +1,70 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Session 5 · 21 · The same agents over A2A",
+  "description": "The Gift Elf and the Party Reindeer move into their own Mastra server and speak A2A. Triage stays a console app and reaches them with A2AAgent. Both sides print the A2A traffic.",
+  "nextTour": "Session 5 · 22 · A2UI without an agent",
+  "steps": [
+    {
+      "title": "Run it",
+      "description": "Two terminals in `session-5/`:\n\n```bash\nnpm run data:reset\nnpm run server -w 21-a2a\n```\n\n```bash\nnpm run demo -w 21-a2a\n```\n\nThe same dialog as in step 20. `demo:v1` speaks A2A 1.0. With the server running:\n\n```bash\nnpm run cards -w 21-a2a\nnpm run send -w 21-a2a\n```"
+    },
+    {
+      "file": "session-5/21-a2a/src/server.ts",
+      "pattern": "const mastra = new Mastra",
+      "title": "The agents from step 20, unchanged",
+      "description": "Every agent registered in Mastra gets an agent card and an A2A endpoint without extra code:\n\n- card: `GET /api/.well-known/<agentId>/agent-card.json`\n- messages: `POST /api/a2a/<agentId>`, JSON-RPC\n\nNot the spec's `/.well-known/agent-card.json`: one server, several agents."
+    },
+    {
+      "file": "session-5/21-a2a/src/server.ts",
+      "pattern": "new MastraServer\\(",
+      "title": "A Mastra server, started from code",
+      "description": "`MastraServer` from `@mastra/hono` puts all Mastra routes on our Hono app, `serve` from `@hono/node-server` listens. No `mastra dev`, no build.\n\n**Trap:** without `taskStore`, every message fails with `Cannot read properties of undefined (reading 'loadWithVersion')`."
+    },
+    {
+      "file": "session-5/21-a2a/src/server-log.ts",
+      "pattern": "// Breakpoint 21\\.3",
+      "title": "Server side: our own middleware",
+      "description": "A Hono middleware in front of Mastra's routes prints what arrives and what goes back.\n\n🔴 **Breakpoint 21.3** on the line below. Debug `src/server.ts` instead of `npm run server`. Evaluate `JSON.parse(body)`, then `c.req.header('A2A-Version')`: `undefined` for 0.3, `'1.0'` with `demo:v1`."
+    },
+    {
+      "file": "session-5/21-a2a/cards.sh",
+      "pattern": "^curl -s http://localhost:4121/api/\\.well-known/giftAgent",
+      "title": "The agent card",
+      "description": "Generated from the agent: `name` is the agent id, `skills` are its tools, `url` the endpoint, `security` empty.\n\n**Key point:** `description` is the agent's **instructions**. The whole system prompt is public.\n\nThe 1.0 card lists both protocol versions in `supportedInterfaces`. The spec's root path gives 404."
+    },
+    {
+      "file": "session-5/21-a2a/send.sh",
+      "pattern": "\"method\":\"message/send\"",
+      "title": "One A2A message by hand",
+      "description": "JSON-RPC over HTTP POST. 0.3: `message/send`, `kind`, `role: user`. 1.0: `SendMessage`, `ROLE_USER`, header `A2A-Version: 1.0`. The same server answers both.\n\nIn the response, look for:\n- the task state (`completed` / `TASK_STATE_COMPLETED`),\n- the artifact `response.txt` with the answer,\n- `metadata.execution`: the remote agent's tool calls with their **full results**, plus token usage and cost. Not opaque."
+    },
+    {
+      "file": "session-5/21-a2a/src/triage.ts",
+      "pattern": "const giftAgent = new A2AAgent",
+      "title": "A2AAgent: the remote agent as a subagent",
+      "description": "`url` is the agent card, the card names the endpoint. `A2AAgent` caches the card.\n\n**Trap:** `description` becomes the tool description for Triage's model. `A2AAgent` doesn't take it from the card; without it, the model reads \"Remote A2A agent at <url>\".\n\n`protocolVersion: '1.0'` sends the header `A2A-Version: 1.0`."
+    },
+    {
+      "file": "session-5/21-a2a/src/triage.ts",
+      "pattern": "agents: \\{ giftAgent, celebrationAgent \\}",
+      "title": "The same Triage as in step 20",
+      "description": "Only the entries in `agents` are remote now. Same instructions, same memory.\n\n**Key point:** For Triage, a remote agent is just another tool."
+    },
+    {
+      "file": "session-5/21-a2a/src/triage.ts",
+      "pattern": "// Breakpoint 21\\.1",
+      "title": "The one A2A message per delegation",
+      "description": "🔴 **Breakpoint 21.1** on the line below. Evaluate `JSON.parse(init.body)`. `params.message.parts[0].text` holds Triage's whole context. No `contextId`.\n\n`A2AAgent` flattens Triage's context (system prompt included) and the delegation prompt into **one text part**, with Mastra's message parts as raw JSON."
+    },
+    {
+      "file": "session-5/21-a2a/src/triage.ts",
+      "pattern": "// Breakpoint 21\\.2",
+      "title": "What came back",
+      "description": "🔴 **Breakpoint 21.2** on the line below. Expand `result.toolResults`: the remote answer as the result of the delegation."
+    },
+    {
+      "title": "contextId: who owns the conversation?",
+      "description": "Every delegation shows `contextId (none, server creates one)` and gets a new one. Triage owns the context, the remote agent is stateless.\n\nTry it: send a second message with the `contextId` of the first answer.\n\n```bash\ncurl -s http://localhost:4121/api/a2a/giftAgent -H 'Content-Type: application/json' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"message/send\",\"params\":{\"message\":{\"kind\":\"message\",\"role\":\"user\",\"messageId\":\"msg-1\",\"parts\":[{\"kind\":\"text\",\"text\":\"My favourite colour is red. Just say ok.\"}]}}}'\n```\n\n```bash\ncurl -s http://localhost:4121/api/a2a/giftAgent -H 'Content-Type: application/json' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"message/send\",\"params\":{\"message\":{\"kind\":\"message\",\"role\":\"user\",\"messageId\":\"msg-2\",\"contextId\":\"<contextId from the first answer>\",\"parts\":[{\"kind\":\"text\",\"text\":\"What is my favourite colour?\"}]}}}'\n```\n\nThe agent doesn't know: Mastra uses the `contextId` as the memory thread, and these agents have no memory.\n\n**Key point:** A2A only carries the ids. Who keeps the conversation is your design decision."
+    }
+  ]
+}

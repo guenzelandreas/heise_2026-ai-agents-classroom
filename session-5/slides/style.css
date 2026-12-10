@@ -1,0 +1,332 @@
+:root {
+  --ink: #1d2733;
+  --muted: #5b6776;
+  --line: #dde3ea;
+  --panel: #f5f7fa;
+  --accent: #1f6f8b;
+  --gain: #2f7d5b;
+  --cost: #b2592c;
+}
+
+.slidev-layout {
+  color: var(--ink);
+  padding: 1.75rem 3rem 1.5rem;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+.slidev-layout h1 {
+  color: var(--ink);
+  font-size: 1.85rem;
+  font-weight: 650;
+  line-height: 1.2;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--accent);
+}
+
+/* The default theme fades the paragraph after a heading. */
+.slidev-layout h1 + p {
+  opacity: 1;
+}
+
+.slidev-layout p {
+  margin: 0.55rem 0;
+}
+
+.slidev-layout ul {
+  margin: 0.35rem 0;
+  padding-left: 1.15rem;
+}
+
+.slidev-layout li {
+  margin: 0.2rem 0;
+  list-style: disc;
+}
+
+.slidev-layout h3 {
+  color: var(--accent);
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 0.5rem 0 0.2rem;
+  opacity: 1;
+}
+
+.slidev-layout :not(pre) > code {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 0.86em;
+  padding: 0.05em 0.3em;
+}
+
+.slidev-layout pre.slidev-code,
+.slidev-layout .slidev-code {
+  background: var(--panel) !important;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 0.6rem 0.8rem;
+}
+
+.slidev-layout table {
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  margin: 0.5rem 0;
+  width: 100%;
+}
+
+.slidev-layout th {
+  border-bottom: 2px solid var(--accent);
+  color: var(--ink);
+  font-weight: 650;
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+}
+
+.slidev-layout td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.3rem 0.6rem;
+  vertical-align: top;
+}
+
+.columns {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+.tradeoff {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 0.7rem;
+}
+
+.gain,
+.cost,
+.box {
+  background: var(--panel);
+  border-radius: 5px;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.9rem;
+}
+
+.gain {
+  border-left: 4px solid var(--gain);
+}
+
+.cost {
+  border-left: 4px solid var(--cost);
+}
+
+.box {
+  border-left: 4px solid var(--accent);
+  margin-top: 0.7rem;
+}
+
+.gain h3 {
+  color: var(--gain);
+  margin-top: 0.1rem;
+}
+
+.cost h3 {
+  color: var(--cost);
+  margin-top: 0.1rem;
+}
+
+.box h3 {
+  margin-top: 0.1rem;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.mermaid {
+  display: flex;
+  justify-content: center;
+}
+
+.title-slide h1 {
+  border: none;
+  font-size: 3rem;
+  margin-bottom: 0.4rem;
+}
+
+.title-slide p {
+  color: var(--muted);
+  font-size: 1.3rem;
+}
+
+.title-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Animated diagrams (components/*.vue) */
+:root {
+  --active: #c2410c;
+  --active-bg: #fff3ea;
+  --ok: #2f7d5b;
+  --ok-bg: #eaf5ef;
+  --stop: #b42318;
+}
+
+.diagram {
+  margin-top: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  font-family: Inter, sans-serif;
+  height: auto;
+  width: 100%;
+}
+
+.diagram .n rect,
+.diagram rect.n {
+  fill: var(--panel);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transition: all 0.25s;
+}
+
+.diagram .n.on rect {
+  fill: var(--active-bg);
+  stroke: var(--active);
+  stroke-width: 2.5;
+}
+
+.diagram .n.ok rect {
+  fill: var(--ok-bg);
+  stroke: var(--ok);
+  stroke-width: 2;
+}
+
+.diagram .off {
+  opacity: 0.28;
+}
+
+.diagram .hidden {
+  opacity: 0;
+}
+
+.diagram .t {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.diagram .ts {
+  fill: var(--muted);
+  font-size: 12.5px;
+}
+
+.diagram .tl {
+  fill: var(--ink);
+  font-size: 13px;
+}
+
+.diagram .mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.diagram .e {
+  fill: none;
+  stroke: #9aa7b5;
+  stroke-width: 1.6;
+  transition: all 0.25s;
+}
+
+.diagram .e.on {
+  stroke: var(--active);
+  stroke-width: 3;
+}
+
+.diagram .e.ok {
+  stroke: var(--ok);
+  stroke-width: 2.5;
+}
+
+.diagram .e.bad {
+  stroke: var(--stop);
+  stroke-width: 2.5;
+}
+
+.diagram .e.dash {
+  stroke-dasharray: 6 4;
+}
+
+.diagram .lbl.on {
+  fill: var(--active);
+  font-weight: 600;
+}
+
+.diagram .tag rect {
+  fill: #ffffff;
+  stroke: var(--line);
+}
+
+.diagram .tag.on rect {
+  fill: var(--active-bg);
+  stroke: var(--active);
+}
+
+.diagram .tag.bad rect {
+  fill: #fdecea;
+  stroke: var(--stop);
+}
+
+.diagram .tag.ok rect {
+  fill: var(--ok-bg);
+  stroke: var(--ok);
+}
+
+.caption {
+  background: var(--panel);
+  border-left: 4px solid var(--active);
+  border-radius: 5px;
+  font-size: 0.95rem;
+  margin-top: 0.6rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.9rem;
+}
+
+.caption .step {
+  color: var(--active);
+  font-weight: 650;
+  margin-right: 0.4rem;
+}
+
+/* Layer picture */
+.layers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.layer {
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+  border-radius: 5px;
+  font-weight: 650;
+  padding: 0.5rem 0.9rem;
+}
+
+.layer span {
+  color: var(--muted);
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.layer.hl {
+  background: var(--active-bg);
+  border-left-color: var(--active);
+}

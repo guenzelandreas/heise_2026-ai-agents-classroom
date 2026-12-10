@@ -1,0 +1,50 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Session 5 · 0 · Setup and shared code",
+  "description": "The npm workspace, the Christmas domain, the model, and the tools that every step reuses. Run all commands in `session-5/`.",
+  "nextTour": "Session 5 · 19 · One agent, all tools, behind AG-UI",
+  "steps": [
+    {
+      "file": "session-5/package.json",
+      "pattern": "\"workspaces\"",
+      "title": "One workspace, one folder per step",
+      "description": "`shared` holds the domain, `19-ag-ui` … `23-a2ui-agent` are the steps, `slides` is the deck. TypeScript strict, Biome, Node runs the `.ts` files directly.\n\n```bash\nnpm install\nnpm run data:reset\n```\n\n**Key point:** Before every demo, `npm run data:reset`: all agents of all steps write the same JSON files."
+    },
+    {
+      "file": "session-5/data/seed/gifts.json",
+      "pattern": "Lissie",
+      "title": "The domain: a family Christmas",
+      "description": "Seven people on the gift list, Lissie 🐈 included: three presents bought, two ideas, two without anything yet. `celebrations.json` next to it holds three celebrations with guests and things to bring.\n\nTwo of the celebrations are at a grandma's: that ambiguity drives the dialog in steps 20 and 21."
+    },
+    {
+      "file": "session-5/shared/src/store.ts",
+      "pattern": "export const dataDir",
+      "title": "Plain JSON, no database",
+      "description": "The first access copies the seed to `data/<name>.json`. No users, no sign-in, synchronous `fs`.\n\n**Key point:** The domain is deliberately tiny. The session is about what goes over the wire between agents, not about the tools."
+    },
+    {
+      "file": "session-5/shared/src/model.ts",
+      "pattern": "const viaOpenRouter",
+      "title": "One model for every agent",
+      "description": "GPT Terra over the OpenAI **Responses API** (`api: 'responses'`). With `OPENAI_API_KEY` the requests go to OpenAI; with `OPENROUTER_API_KEY` to OpenRouter, which speaks the same API. `MODEL_NAME` overrides the model.\n\nAzure Foundry needs a different `url` here and is untested."
+    },
+    {
+      "file": "session-5/shared/src/tools.ts",
+      "pattern": "export const listGiftsTool",
+      "title": "A tool: description plus Zod schema",
+      "description": "`createTool` from Mastra. The `description` and the `.describe()` texts are written for the model, not for developers.\n\nThree tools for gifts, three for celebrations."
+    },
+    {
+      "file": "session-5/shared/src/tools.ts",
+      "pattern": "export const giftTools =",
+      "title": "Trap: the key is the tool name",
+      "description": "The model sees the **object key** as the tool name, not the `id` of the tool. With `{ listGiftsTool }` the model would call `listGiftsTool`."
+    },
+    {
+      "file": "session-5/shared/src/agents.ts",
+      "pattern": "const noServerState",
+      "title": "store: false",
+      "description": "The provider keeps no Responses state, so the whole context goes over the wire with every request, and you can see all of it in step 20.\n\nOpenRouter needs it: otherwise earlier assistant turns go out as `item_reference`s that OpenRouter cannot resolve."
+    }
+  ]
+}

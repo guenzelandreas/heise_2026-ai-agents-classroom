@@ -1,0 +1,25 @@
+{
+  "name": "@session-5/19-ag-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node --env-file-if-exists=../../.env src/server.ts",
+    "web": "vite",
+    "build": "vite build",
+    "curl": "sh curl.sh",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@ag-ui/client": "^1.0.5",
+    "@ag-ui/core": "^1.0.5",
+    "@ag-ui/encoder": "^1.0.5",
+    "@ag-ui/mastra": "^2.1.1",
+    "@mastra/core": "^1.88.0",
+    "@session-5/shared": "^0.1.0",
+    "zod": "^4.6.7"
+  }
+}

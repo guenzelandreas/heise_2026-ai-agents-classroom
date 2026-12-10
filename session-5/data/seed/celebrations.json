@@ -1,0 +1,26 @@
+[
+  {
+    "id": "christmas-eve-grandma-rosi",
+    "title": "Christmas Eve at Grandma Rosi's",
+    "date": "2026-12-24T17:00",
+    "place": "Grandma Rosi's house, Linz",
+    "guests": ["Mum", "Dad", "Grandma Rosi", "Aunt Vroni", "Cousin Max"],
+    "bring": ["Vanilla crescents", "Sparkling wine"]
+  },
+  {
+    "id": "boxing-day-grandma-hilde",
+    "title": "Boxing Day brunch at Grandma Hilde's",
+    "date": "2026-12-26T10:30",
+    "place": "Grandma Hilde's flat, Wels",
+    "guests": ["Mum", "Dad", "Grandma Hilde"],
+    "bring": ["Fresh bread rolls"]
+  },
+  {
+    "id": "new-years-eve",
+    "title": "New Year's Eve party",
+    "date": "2026-12-31T19:00",
+    "place": "At home",
+    "guests": ["Cousin Max", "Aunt Vroni", "Lissie"],
+    "bring": []
+  }
+]
